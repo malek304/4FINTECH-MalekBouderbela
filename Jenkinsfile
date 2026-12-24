@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -8,6 +9,7 @@ pipeline {
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
@@ -66,11 +68,59 @@ pipeline {
     }
 
     post {
+
         success {
-            echo 'CI/CD termine avec succes !'
+            mail(
+                to: 'malekbouderbala106@gmail.com',
+                subject: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: """
+Bonjour,
+
+Le pipeline CI/CD a termine avec succes !
+
+Projet : ${env.JOB_NAME}
+Build : #${env.BUILD_NUMBER}
+Statut : SUCCESS
+
+Toutes les etapes ont ete executees avec succes :
+- Checkout GitHub
+- Build Backend
+- Build Frontend
+- Build Docker Images
+- Load Images into Minikube
+- Deploy Kubernetes
+- Verify Deployment
+
+Consulter Jenkins :
+${env.BUILD_URL}
+"""
+            )
+
+            echo 'Email de succes envoye !'
         }
+
         failure {
-            echo 'Echec du pipeline. Consulter les logs.'
+            mail(
+                to: 'malekbouderbala106@gmail.com',
+                subject: "FAILURE: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: """
+Bonjour,
+
+Le pipeline CI/CD a echoue !
+
+Projet : ${env.JOB_NAME}
+Build : #${env.BUILD_NUMBER}
+Statut : FAILURE
+
+Veuillez consulter les logs Jenkins pour identifier le probleme.
+
+Consulter Jenkins :
+${env.BUILD_URL}
+"""
+            )
+
+            echo "Email d'echec envoye !"
         }
     }
 }
+
