@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -28,11 +29,18 @@ pipeline {
             steps {
                 dir('backend') {
                     withSonarQubeEnv('SonarQube') {
-                        sh '''
-                            ./mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar \
-                            -Dsonar.projectKey=DevOps-Backend \
-                            -Dsonar.projectName=DevOps-Backend
-                        '''
+                        withEnv([
+                            'JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64',
+                            'PATH+JAVA17=/usr/lib/jvm/java-17-openjdk-amd64/bin'
+                        ]) {
+                            sh '''
+                                java -version
+
+                                ./mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar \
+                                -Dsonar.projectKey=DevOps-Backend \
+                                -Dsonar.projectName=DevOps-Backend
+                            '''
+                        }
                     }
                 }
             }
@@ -93,7 +101,6 @@ Le pipeline CI/CD a termine avec succes !
 Projet : ${env.JOB_NAME}
 Build : #${env.BUILD_NUMBER}
 Statut : SUCCESS
-
 Etapes executees :
 - Checkout GitHub
 - Build Backend
@@ -118,7 +125,6 @@ ${env.BUILD_URL}
                 subject: "FAILURE: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                 body: """
 Bonjour,
-
 Le pipeline CI/CD a echoue !
 
 Projet : ${env.JOB_NAME}
@@ -136,4 +142,4 @@ ${env.BUILD_URL}
         }
     }
 }
-EOF
+
