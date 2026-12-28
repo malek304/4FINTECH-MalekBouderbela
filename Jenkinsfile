@@ -1,4 +1,6 @@
+cd ~/Projet-DevOps-ESPRIT
 
+cat > Jenkinsfile <<'EOF'
 pipeline {
     agent any
 
@@ -21,6 +23,20 @@ pipeline {
                 dir('backend') {
                     sh 'chmod +x mvnw'
                     sh './mvnw clean package -DskipTests'
+                }
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                dir('backend') {
+                    withSonarQubeEnv('SonarQube') {
+                        sh '''
+                            ./mvnw sonar:sonar \
+                            -Dsonar.projectKey=DevOps-Backend \
+                            -Dsonar.projectName=DevOps-Backend
+                        '''
+                    }
                 }
             }
         }
@@ -64,24 +80,10 @@ pipeline {
             steps {
                 sh 'kubectl get pods,services,deployments -n "$NAMESPACE"'
             }
-	        stage('SonarQube Analysis') {
-            steps {
-                dir('backend') {
-                    withSonarQubeEnv('SonarQube') {
-                        sh '''
-                            ./mvnw sonar:sonar \
-                            -Dsonar.projectKey=DevOps-Backend \
-                            -Dsonar.projectName=DevOps-Backend
-                        '''
-                    }
-                }
-            }
-        }
         }
     }
 
     post {
-
         success {
             mail(
                 to: 'malekbouderbala106@gmail.com',
@@ -95,9 +97,10 @@ Projet : ${env.JOB_NAME}
 Build : #${env.BUILD_NUMBER}
 Statut : SUCCESS
 
-Toutes les etapes ont ete executees avec succes :
+Etapes executees :
 - Checkout GitHub
 - Build Backend
+- SonarQube Analysis
 - Build Frontend
 - Build Docker Images
 - Load Images into Minikube
@@ -136,4 +139,4 @@ ${env.BUILD_URL}
         }
     }
 }
-
+EOF
