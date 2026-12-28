@@ -1,6 +1,3 @@
-cd ~/Projet-DevOps-ESPRIT
-
-cat > Jenkinsfile <<'EOF'
 pipeline {
     agent any
 
