@@ -64,6 +64,19 @@ pipeline {
             steps {
                 sh 'kubectl get pods,services,deployments -n "$NAMESPACE"'
             }
+	        stage('SonarQube Analysis') {
+            steps {
+                dir('backend') {
+                    withSonarQubeEnv('SonarQube') {
+                        sh '''
+                            ./mvnw sonar:sonar \
+                            -Dsonar.projectKey=DevOps-Backend \
+                            -Dsonar.projectName=DevOps-Backend
+                        '''
+                    }
+                }
+            }
+        }
         }
     }
 
