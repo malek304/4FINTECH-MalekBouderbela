@@ -75,8 +75,8 @@ pipeline {
                     kubectl set image deployment/backend backend="$BACKEND_IMAGE" -n "$NAMESPACE"
                     kubectl set image deployment/frontend frontend="$FRONTEND_IMAGE" -n "$NAMESPACE"
 
-                    kubectl rollout status deployment/backend -n "$NAMESPACE" --timeout=180s
-                    kubectl rollout status deployment/frontend -n "$NAMESPACE" --timeout=180s
+                    kubectl rollout status deployment/backend -n "$NAMESPACE" --timeout=600s
+                    kubectl rollout status deployment/frontend -n "$NAMESPACE" --timeout=600s
                 '''
             }
         }
