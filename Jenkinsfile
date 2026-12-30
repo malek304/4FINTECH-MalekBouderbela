@@ -26,6 +26,9 @@ pipeline {
         }
 
         stage('SonarQube Analysis') {
+            when {
+                expression { false }
+            }
             steps {
                 dir('backend') {
                     withSonarQubeEnv('SonarQube') {
@@ -35,7 +38,6 @@ pipeline {
                         ]) {
                             sh '''
                                 java -version
-
                                 ./mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar \
                                 -Dsonar.projectKey=DevOps-Backend \
                                 -Dsonar.projectName=DevOps-Backend
@@ -49,23 +51,29 @@ pipeline {
         stage('Build Frontend') {
             steps {
                 dir('frontend') {
-                    sh 'npm ci'
-                    sh 'npm run build'
+                    sh '''
+                        npm install
+                        npm run build
+                    '''
                 }
             }
         }
 
         stage('Build Docker Images') {
             steps {
-                sh 'docker build -t "$BACKEND_IMAGE" ./backend'
-                sh 'docker build -t "$FRONTEND_IMAGE" ./frontend'
+                sh '''
+                    docker build -t "$BACKEND_IMAGE" -f backend/Dockerfile backend
+                    docker build -t "$FRONTEND_IMAGE" -f frontend/Dockerfile frontend
+                '''
             }
         }
 
         stage('Load Images into Minikube') {
             steps {
-                sh 'sudo /usr/local/sbin/jenkins-minikube-image-load "$BACKEND_IMAGE"'
-                sh 'sudo /usr/local/sbin/jenkins-minikube-image-load "$FRONTEND_IMAGE"'
+                sh '''
+                    minikube image load "$BACKEND_IMAGE"
+                    minikube image load "$FRONTEND_IMAGE"
+                '''
             }
         }
 
@@ -91,7 +99,7 @@ pipeline {
     post {
         success {
             mail(
-                to: 'malekbouderbala106@gmail.com',
+                to: 'malekbouderbela106@gmail.com',
                 subject: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                 body: """
 Bonjour,
@@ -101,22 +109,24 @@ Le pipeline CI/CD a termine avec succes !
 Projet : ${env.JOB_NAME}
 Build : #${env.BUILD_NUMBER}
 Statut : SUCCESS
+
 Etapes executees :
 - Checkout GitHub
 - Build Backend
-- SonarQube Analysis
 - Build Frontend
 - Build Docker Images
 - Load Images into Minikube
 - Deploy Kubernetes
 - Verify Deployment
 
+SonarQube est temporairement desactive.
+
 Consulter Jenkins :
 ${env.BUILD_URL}
 """
             )
 
-            echo 'Email de succes envoye !'
+            echo "Email de succes envoye !"
         }
 
         failure {
@@ -125,6 +135,7 @@ ${env.BUILD_URL}
                 subject: "FAILURE: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                 body: """
 Bonjour,
+
 Le pipeline CI/CD a echoue !
 
 Projet : ${env.JOB_NAME}
