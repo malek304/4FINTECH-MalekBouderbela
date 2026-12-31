@@ -26,9 +26,6 @@ pipeline {
         }
 
         stage('SonarQube Analysis') {
-            when {
-                expression { false }
-            }
             steps {
                 dir('backend') {
                     withSonarQubeEnv('SonarQube') {
